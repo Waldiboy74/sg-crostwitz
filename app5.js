@@ -3,10 +3,10 @@ let eigen=false;try{eigen=!!localStorage.getItem('eigen')}catch{}
 let route='',stale=false,dl=null;
 const go=r=>{if(location.hash==='#'+r)render();else location.hash=r};
 /* Alle sehen alles. Knöpfe zum Ändern gibt es nur mit dem passenden Recht. */
-const FREI=['go','ui','month','copyfly','copyxi','look','zoom','zin','close','backup','konto','fdel','st'];
-const WOZU={flyer:'prep',plan:'prep',prep:'prep',upimg:'prep',delimg:'prep',player:'players',bulk:'players',teams:'teams',team:'teams',match:'matches',result:'matches',league:'league',app:'matches',pick:'matches',bench:'matches',avail:'matches',off:'matches',takexi:'matches',train:'trainings',trainbulk:'trainings',att:'trainings',allA:'trainings',week:'weeks',cash:'cash',paid:'cash',rate:'ratings'};
+const FREI=['go','ui','month','copyfly','copyxi','look','zoom','zin','close','backup','konto','fdel','st','copyoffen','kfweg'];
+const WOZU={flyer:'prep',plan:'prep',prep:'prep',upimg:'prep',delimg:'prep',player:'players',bulk:'players',teams:'teams',team:'teams',match:'matches',result:'matches',league:'league',app:'matches',pick:'matches',bench:'matches',avail:'matches',off:'matches',takexi:'matches',train:'trainings',trainbulk:'trainings',att:'trainings',allA:'trainings',week:'weeks',cash:'cash',paid:'cash',bpaid:'cash',beitrag:'cash',fines:'cash',kinst:'cash',stand:'cash',khinweis:'cash',spitz:'cash',rate:'ratings'};
 function nurLesen(w){if(!ro)return;w.querySelectorAll('#imp').forEach(e=>e.closest('label').remove());if(!darf('matches'))w.querySelectorAll('select[data-c=form],select[data-c=cap]').forEach(e=>e.disabled=true);
-  w.querySelectorAll('[data-a]').forEach(e=>{const a=e.dataset.a,n=a==='sheet'?e.dataset.n:a;if(FREI.includes(a)||n==='day'||WOZU[n]&&darf(WOZU[n]))return;if(e.classList.contains('btn')){e.remove();return}e.removeAttribute('data-a');e.classList.remove('hov');e.classList.add('fest');e.tabIndex=-1});
+  w.querySelectorAll('[data-a]').forEach(e=>{const a=e.dataset.a,n=a==='sheet'?e.dataset.n:a;if(FREI.includes(a)||['day','bzahl','katalog','kfilter'].includes(n)||WOZU[n]&&darf(WOZU[n]))return;if(e.classList.contains('btn')){e.remove();return}e.removeAttribute('data-a');e.classList.remove('hov');e.classList.add('fest');e.tabIndex=-1});
   w.querySelectorAll('.foot,.head>div').forEach(e=>{if(!e.textContent.trim())e.remove()})}
 function render(){if(!ready)return;const r=(location.hash.slice(1)||'start'),i=r.indexOf('-'),v=i>0?r.slice(0,i):r,id=i>0?r.slice(i+1):'',k=V[v]?v:'start',m=$('#main'),ac=document.activeElement;
   stale=false;const key=ac&&m.contains(ac)&&ac.dataset?JSON.stringify(ac.dataset):'';if(route!==r){route=r;scrollTo(0,0)}
@@ -49,20 +49,20 @@ bench:d=>{const m=S.matches[d.m];put('matches',d.m,{...m,bench:(m.bench||[]).fil
 takexi:d=>{const m=S.matches[d.m],o={...m.apps};Object.values(m.xi||{}).filter(P).forEach(p=>o[p]={...o[p],st:'S',min:90});(m.bench||[]).filter(P).forEach(p=>o[p]=o[p]?.g?{...o[p],st:'E',min:0}:{st:'B',min:0});put('matches',d.m,{...m,apps:o})},
 copyfly:async()=>{const q=S.prep.main,f=q.flyer,t=`*${q.team}: ${f.titel}*\n${f.motto?f.motto+'\n':''}\n${flyRows(f).map(x=>`${fd(x.d)}${x.z?' '+x.z+' Uhr':''}: ${x.w}${x.o?', '+x.o:''}`).join('\n')}${f.fuss?'\n\n'+f.fuss:''}`;try{await navigator.clipboard.writeText(t);toast('Kopiert. Jetzt in WhatsApp einfügen.')}catch{toast('Kopieren wurde nicht erlaubt.')}},
 copyxi:async d=>{const m=S.matches[d.m],xi=Object.keys(m.xi||{}).sort((a,b)=>a-b).map(k=>P(m.xi[k])).filter(Boolean),n=p=>(p.nr!=null?p.nr+' ':'')+p.name+(m.cap===p.id?' (K)':''),t=`${m.ha==='A'?'Auswärts bei':'Gegen'} ${teamName(m)}, ${fd(m.date)}${m.time?', '+m.time+' Uhr':''}${m.meet?'\nTreffpunkt: '+m.meet:''}\n\nStartelf (${m.form||FORM[0]}):\n${xi.map(n).join('\n')}\n\nBank:\n${(m.bench||[]).map(P).filter(Boolean).map(n).join('\n')||'–'}`;try{await navigator.clipboard.writeText(t);toast('Kopiert. Jetzt in WhatsApp einfügen.')}catch{toast('Kopieren wurde nicht erlaubt.')}},
-paid:d=>{const c=S.cash[d.i];put('cash',d.i,{...c,paid:!c.paid})},month:d=>{if(d.v==='0')ui.cal=today().slice(0,7);else{const [y,m]=ui.cal.split('-').map(Number),x=new Date(y,m-1+ +d.v,1);ui.cal=iso(x).slice(0,7)}render()},
+paid:d=>zahlen(d.i,true),bpaid:d=>bZahlen(d.i,d.p),copyoffen:()=>offenKopieren(),kfweg:()=>{ui.kfa=ui.kfs=ui.kfp=ui.kfz='';ui.kn=0;render()},month:d=>{if(d.v==='0')ui.cal=today().slice(0,7);else{const [y,m]=ui.cal.split('-').map(Number),x=new Date(y,m-1+ +d.v,1);ui.cal=iso(x).slice(0,7)}render()},
 backup:async()=>{try{await dl.save({filename:`Trainer-App Sicherung ${today()}.json`,data:JSON.stringify({app:'trainer',v:1,data:Object.fromEntries(COLS.map(c=>[c,S[c]]))},null,1)});toast('Sicherung gespeichert')}catch{toast('Die Sicherung wurde nicht gespeichert.')}},
 konto:()=>location.href='./#konto'
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t){e.preventDefault();A[t.dataset.a]?.(t.dataset)}else if(e.target===$('#dlg')&&!$('#ff'))close()});
 document.addEventListener('submit',e=>{e.preventDefault();const c=cur;if(c?.s.s&&c.s.s()!==false&&cur===c)close()});
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='range')t.nextElementSibling.textContent=t.value;if(t.dataset.c==='fine'){const f=cfg().fines.find(x=>x[0]===t.value);if(f)$('#f3').value=String(f[1]).replace('.',',')}});
-document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;if(c==='ps'){ui.ps=t.value;render()}if(c==='form'||c==='cap')put('matches',t.dataset.m,{...S.matches[t.dataset.m],[c]:t.value});
+document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;if(c==='ps'){ui.ps=t.value;render()}if(c==='ichbin'){ichBin=t.value;try{localStorage.setItem('ichbin',ichBin)}catch{}render()}if(c==='form'||c==='cap')put('matches',t.dataset.m,{...S.matches[t.dataset.m],[c]:t.value});
   if(t.id==='tfoto'&&t.files[0]){const f=t.files[0];t.value='';setFoto(f)}
   if(t.id==='pimg'&&t.files.length){const f=[...t.files];t.value='';addPics(f)}
   if(t.id==='imp'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.app!=='trainer')throw 0;let n=0;for(const c of COLS)for(const [i,o] of Object.entries(j.data[c]||{}))if(/^[\w-]+$/.test(i)&&o&&typeof o==='object'&&put(c,i,o))n++;toast(`${n} Einträge eingelesen`)}catch{toast('Das ist keine Sicherung aus dieser App.')}t.value=''}});
 /* ---------- Start ---------- */
 (async()=>{const slow=setTimeout(()=>{if(!ready)$('#load').textContent='Das Laden dauert länger als sonst. Bitte Internetverbindung prüfen, die App versucht es weiter.'},10000);
-  const z=await SGC.start();ro=!z.trainer;rechte=z.rechte;db=z.db;as=z.as;dl=z.dl;if(ro)document.documentElement.classList.add('ro');
+  const z=await SGC.start();ro=!z.trainer;rechte=z.rechte;ichName=z.name;db=z.db;as=z.as;dl=z.dl;if(ro)document.documentElement.classList.add('ro');
   const got=new Set;const fin=()=>{if(got.size===COLS.length&&!ready){clearTimeout(slow);ready=true;render()}};
   for(const c of COLS)db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]={...d.data(),id:d.id});for(const p in pend){const [pc,pi]=p.split('/');if(pc===c){if(pend[p].o)o[pi]=pend[p].o;else delete o[pi]}}
     if(c==='settings'&&!lookBusy&&!(ro&&eigen)&&o.look?.d&&o.look.d!==look)setLook(o.look.d);

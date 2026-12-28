@@ -17,7 +17,7 @@ const S={};COLS.forEach(c=>S[c]={});
 /* Wer was ändern darf. Die Datenbank prüft es noch einmal selbst. */
 const RECHT={players:'kader',ratings:'bewertung',matches:'spiele',league:'spiele',teams:'spiele',trainings:'training',weeks:'training',cash:'kasse',prep:'vorbereitung'};let rechte=[];const darf=c=>!ro||rechte.includes(RECHT[c]);
 let ro=true,as=null,db=null,ready=false,note='',ui={mt:'info',mf:'next',pf:'Alle',ps:'pos',cal:today().slice(0,7),tt:'tab'};
-const cfg=()=>({team:'',season:'2026/27',yellow:5,goalPts:null,goalRank:null,ded:0,fines:FINES,w:{},...S.settings.main});
+const cfg=()=>({team:'',season:'2026/27',yellow:5,goalPts:null,goalRank:null,ded:0,fines:FINES,w:{},...S.settings.main,...(S.cash.cfg?.fines?{fines:S.cash.cfg.fines}:{})});
 const all=c=>Object.values(S[c]),P=id=>S.players[id],byDate=(a,b)=>((a.date||'9999')+(a.time||'')).localeCompare((b.date||'9999')+(b.time||''));
 const squad=()=>all('players').filter(p=>p.status!=='Abgang').sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||(a.nr??99)-(b.nr??99)||a.name.localeCompare(b.name));
 /* ---------- Speichern ---------- */
@@ -51,7 +51,7 @@ function total(r){const g=grp(r.v),w=cfg().w[P(r.pid)?.pos]||[25,25,25,25];let a
 const ratings=id=>all('ratings').filter(r=>r.pid===id).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)),last=id=>ratings(id).at(-1),score=id=>{const r=last(id);return r?total(r):null};
 const yel=id=>stats(id,'Liga').y,warnY=id=>{const l=cfg().yellow,y=yel(id);return !l||!y?'':y%l===0?'Gelbsperre prüfen':y%l===l-1?'Nächste Gelbe bringt Sperre':''};
 const teamName=m=>S.teams[m.team]?.name||m.opp||'Gegner offen';
-const open=id=>sum(all('cash').filter(c=>c.pid===id&&!c.paid&&c.kind==='fine').map(c=>+c.amt||0));
+const open=id=>sum(offene().filter(x=>x.pid===id).map(x=>x.a));
 const bday=p=>{if(!/^\d{4}-\d\d-\d\d$/.test(p.born||''))return null;const b=D(p.born),n=D(today());let x=new Date(n.getFullYear(),b.getMonth(),b.getDate());if(x<n)x=new Date(n.getFullYear()+1,b.getMonth(),b.getDate());return{d:Math.round((x-n)/864e5),age:x.getFullYear()-b.getFullYear()}};
 const monday=s=>{const d=D(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
 /* ---------- Bausteine ---------- */

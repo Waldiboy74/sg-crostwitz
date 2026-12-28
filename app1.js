@@ -14,16 +14,18 @@ const FINES=[['Zu spät zum Training',3],['Zu spät zum Treffpunkt',5],['Unentsc
 const PHASE=['Vorbereitung','Hinrunde','Winterpause','Rückrunde','Sommerpause'];
 const COLS=['settings','players','matches','teams','league','ratings','trainings','cash','weeks','prep'];
 const S={};COLS.forEach(c=>S[c]={});
-let ro=false,as=null,db=null,ready=false,note='',ui={mt:'info',mf:'next',pf:'Alle',ps:'pos',cal:today().slice(0,7),tt:'tab'};
+/* Wer was ändern darf. Die Datenbank prüft es noch einmal selbst. */
+const RECHT={players:'kader',ratings:'bewertung',matches:'spiele',league:'spiele',teams:'spiele',trainings:'training',weeks:'training',cash:'kasse',prep:'vorbereitung'};let rechte=[];const darf=c=>!ro||rechte.includes(RECHT[c]);
+let ro=true,as=null,db=null,ready=false,note='',ui={mt:'info',mf:'next',pf:'Alle',ps:'pos',cal:today().slice(0,7),tt:'tab'};
 const cfg=()=>({team:'',season:'2026/27',yellow:5,goalPts:null,goalRank:null,ded:0,fines:FINES,w:{},...S.settings.main});
 const all=c=>Object.values(S[c]),P=id=>S.players[id],byDate=(a,b)=>((a.date||'9999')+(a.time||'')).localeCompare((b.date||'9999')+(b.time||''));
 const squad=()=>all('players').filter(p=>p.status!=='Abgang').sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||(a.nr??99)-(b.nr??99)||a.name.localeCompare(b.name));
 /* ---------- Speichern ---------- */
 let chain=Promise.resolve();const pend={};
-function put(c,id,o){if(ro){toast('Ändern kann nur der Trainer.');return false}if(!ready){toast('Bitte kurz warten, die Daten laden noch.');return false}
+function put(c,id,o){if(!darf(c)){toast('Dafür hast du kein Recht. Frag deinen Trainer.');return false}if(!ready){toast('Bitte kurz warten, die Daten laden noch.');return false}
   const path=c+'/'+id;if(o){o={...o,id};S[c][id]=o}else delete S[c][id];
   if(pend[path]){pend[path].o=o}else{const j=pend[path]={o};chain=chain.then(()=>flush(path,j))}
-  render();if(c==='trainings'||c==='matches')syncFlyer();return true}
+  render();return true}
 async function flush(path,j){for(let t=0;t<3;t++){const o=j.o;try{const r=db.doc(path);o?await r.set(JSON.parse(JSON.stringify(o))):await r.delete();if(j.o!==o){t=-1;continue}delete pend[path];return}catch(e){if(e?.code!=='unavailable'&&e?.code!=='resource_exhausted'||t===2){delete pend[path];toast(e?.code==='quota_exceeded'?'Der Speicher ist voll. Die Änderung wurde nicht gesichert.':'Nicht gespeichert. Bitte Verbindung prüfen und noch einmal versuchen.');return}await new Promise(r=>setTimeout(r,800*(t+1)+Math.random()*400))}}}
 function del(c,id,msg){const o=S[c][id];if(put(c,id,null))toast(msg||'Gelöscht',()=>put(c,id,o))}
 let tt;function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${h(m)}</span>`;if(undo){const b=document.createElement('button');b.textContent='Rückgängig';b.onclick=()=>{undo();t.hidden=true};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:4500);if($('#dlg').open)$('#dlg').append(t);else document.body.append(t)}

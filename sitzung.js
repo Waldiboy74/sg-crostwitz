@@ -9,7 +9,7 @@ let lauf=null;const frisch=()=>lauf||(lauf=(async()=>{try{const n=JSON.parse(loc
 const mit=async(weg,o)=>{if(!sit)throw{s:401};if(Date.now()>sit.b)await frisch();try{return await ruf(weg,o,1)}catch(e){if(e.s!==401)throw e;await frisch();return ruf(weg,o,1)}};
 const api=(weg,b)=>mit('/rest/v1/'+weg,{b});
 const raus=()=>location.replace('./'),weg=e=>e&&(e.s===400||e.s===401||e.s===403);
-const ich=async()=>(await api('mitglieder?select=rolle,gesperrt&id=eq.'+sit.id))[0];
+const ich=async()=>(await api('mitglieder?select=rolle,gesperrt,rechte&id=eq.'+sit.id))[0];
 /* ---------- Daten der App ---------- */
 let D=null,n=-1,takt=0,offen=0;const hoerer=[];
 const melde=([c,f])=>f({docs:Object.entries(D[c]||{}).map(([id,d])=>({id,data:()=>d}))});
@@ -23,6 +23,6 @@ const B={},LEER='data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
 const bild=i=>{if(i==='wappen')return'wappen.webp';if(B[i])return B[i];B[i]=LEER;mit('/storage/v1/object/authenticated/bilder/'+i,{blob:1}).then(b=>{B[i]=URL.createObjectURL(b);render()}).catch(()=>{delete B[i]});return LEER};
 const as={upload:async q=>{const id=crypto.randomUUID()+'.jpg';await mit('/storage/v1/object/bilder/'+id,{m:'POST',roh:q,h:{'Content-Type':'image/jpeg'}});B[id]=URL.createObjectURL(q);return{id}},delete:i=>mit('/storage/v1/object/bilder/'+i,{m:'DELETE'})};
 const dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}};
-const start=async()=>{if(!sit){raus();return new Promise(()=>{})}for(;;){try{const x=await ich();if(!x||x.gesperrt){raus();return new Promise(()=>{})}setInterval(schauen,2e4);document.addEventListener('visibilitychange',schauen);setTimeout(schauen);return{trainer:x.rolle==='trainer',db,as,dl}}catch(e){if(weg(e)){raus();return new Promise(()=>{})}await new Promise(r=>setTimeout(r,4e3))}}};
-return{start,bild,api,ruf,merke,ich,weg,da:()=>!!sit}
+const start=async()=>{if(!sit){raus();return new Promise(()=>{})}for(;;){try{const x=await ich();if(!x||x.gesperrt){raus();return new Promise(()=>{})}setInterval(schauen,2e4);document.addEventListener('visibilitychange',schauen);setTimeout(schauen);return{trainer:x.rolle==='trainer',rechte:x.rechte||[],db,as,dl}}catch(e){if(weg(e)){raus();return new Promise(()=>{})}await new Promise(r=>setTimeout(r,4e3))}}};
+return{start,bild,api,ruf,merke,ich,weg,da:()=>!!sit,wer:()=>sit&&sit.id}
 })();

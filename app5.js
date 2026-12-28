@@ -20,7 +20,7 @@ addEventListener('hashchange',()=>{if($('#dlg').open)close();render()});
 function flyRows(f){const o=[],inn=d=>d&&d>=f.von&&d<=f.bis;all('trainings').filter(t=>inn(t.date)).forEach(t=>o.push({d:t.date,z:t.time||'',w:!t.topic?'Training':/^training/i.test(t.topic)?t.topic:'Training: '+t.topic,o:t.place||'',k:/auftakt/i.test(t.topic||'')?'a':'t'}));
   all('matches').filter(m=>inn(m.date)&&m.flag!=='aus').forEach(m=>{const l=m.label||(m.flag==='nach'?'Nachholspiel':m.comp==='Liga'?'Punktspiel':m.comp);o.push({d:m.date,z:m.time||'',w:l+': '+teamName(m),o:m.place||(m.ha==='H'?'Heimspiel':m.ha==='A'?'auswärts':''),k:m.label?'a':'m'})});return o.sort((a,b)=>(a.d+a.z).localeCompare(b.d+b.z))}
 const savePrep=o=>put('prep','main',{imgs:[],text:'',...S.prep.main,...o,team:cfg().team,look});
-async function shrink(f){const bm=await createImageBitmap(f),k=Math.min(1,3000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return new Promise((y,n)=>c.toBlob(q=>q?y(q):n(),'image/jpeg',.9))}
+async function shrink(f,max=3000){const bm=await createImageBitmap(f),k=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return new Promise((y,n)=>c.toBlob(q=>q?y(q):n(),'image/jpeg',.9))}
 const load=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});
 /* PDF-Seiten werden zu Bildern, damit sie auf jedem Handy direkt sichtbar sind */
 async function pdfPics(f){const u='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';if(!window.pdfjsLib){await load(u+'pdf.min.js');await load(u+'pdf.worker.min.js')}const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise,o=[];
@@ -29,7 +29,10 @@ async function addPics(files){
   toast('Plan wird hochgeladen …');let n=0;for(const f of files){const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),t=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),nice=/^(img|image|screenshot|pxl|dsc|photo|foto|whatsapp|\d)/i.test(t)?'':t.slice(0,80);let qs;try{qs=pdf?await pdfPics(f):[await shrink(f)]}catch(e){console.warn(e);toast(pdf?'Dieses PDF kann ich nicht öffnen. Mach bitte einen Screenshot davon und lade den hoch.':'Dieses Bild kann ich nicht lesen. Nimm bitte JPG, PNG oder PDF.');return}
     for(const [i,q] of qs.entries())try{const u=await as.upload(q,{type:'image/jpeg'});if(!savePrep({imgs:[...(S.prep.main?.imgs||[]),{id:u.id,t:nice&&qs.length>1?`${nice}, Seite ${i+1}`:nice}]}))return;n++}catch(e){toast(e?.code==='quota_or_state'?'Der Speicher für Bilder ist voll. Nimm zuerst einen alten Plan heraus.':'Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen.');return}}
   toast(n>1?`${n} Bilder sind hochgeladen`:'Plan ist hochgeladen')}
+async function setFoto(f){toast('Foto wird hochgeladen …');let q;try{q=await shrink(f,1800)}catch{toast('Dieses Bild kann ich nicht lesen. Nimm bitte JPG oder PNG.');return}
+  try{const alt=S.settings.foto?.bild,u=await as.upload(q);if(put('settings','foto',{bild:u.id})){toast('Foto ist drin');if(alt)as.delete(alt).catch(()=>{})}}catch{toast('Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen.')}}
 const A={
+delfoto:()=>{const o=S.settings.foto;let back=false;if(put('settings','foto',null)){toast('Foto entfernt',()=>{back=true;put('settings','foto',o)});setTimeout(()=>{if(!back)as.delete(o.bild).catch(()=>{})},9000)}},
 zoom:d=>{const x=S.prep.main?.imgs?.[d.i];if(!x)return;cur={n:'zoom',a:{},s:{}};const g=$('#dlg');g.classList.add('zoom');g.innerHTML=`<button class="btn p zx" data-a="close">Schließen</button><div class="zs"><img src="${SGC.bild(x.id)}" alt="${h(x.t||'Vorbereitungsplan')}, groß" data-a="zin"></div>`;if(!g.open)g.showModal()},
 zin:()=>$('.zs').classList.toggle('in'),
 upimg:d=>{const m=[...S.prep.main.imgs],i=+d.i;[m[i-1],m[i]]=[m[i],m[i-1]];savePrep({imgs:m})},
@@ -54,6 +57,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)
 document.addEventListener('submit',e=>{e.preventDefault();const c=cur;if(c?.s.s&&c.s.s()!==false&&cur===c)close()});
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='range')t.nextElementSibling.textContent=t.value;if(t.dataset.c==='fine'){const f=cfg().fines.find(x=>x[0]===t.value);if(f)$('#f3').value=String(f[1]).replace('.',',')}});
 document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;if(c==='ps'){ui.ps=t.value;render()}if(c==='form'||c==='cap')put('matches',t.dataset.m,{...S.matches[t.dataset.m],[c]:t.value});
+  if(t.id==='tfoto'&&t.files[0]){const f=t.files[0];t.value='';setFoto(f)}
   if(t.id==='pimg'&&t.files.length){const f=[...t.files];t.value='';addPics(f)}
   if(t.id==='imp'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.app!=='trainer')throw 0;let n=0;for(const c of COLS)for(const [i,o] of Object.entries(j.data[c]||{}))if(/^[\w-]+$/.test(i)&&o&&typeof o==='object'&&put(c,i,o))n++;toast(`${n} Einträge eingelesen`)}catch{toast('Das ist keine Sicherung aus dieser App.')}t.value=''}});
 /* ---------- Start ---------- */

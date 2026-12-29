@@ -20,7 +20,7 @@ const warteCard=()=>!ro&&RR.warte?`<section class="card neu"><h2>${RR.warte===1?
 ui.rt='mit';
 const RS=[['sehen','Wer darf was sehen?',[['antworten','Zu- und Absagen'],['umsatz','Teamkasse: Umsätze'],['beitrag','Teamkasse: Beiträge'],['strafe','Teamkasse: Strafen'],['statistik','Statistiken'],['bewertung','Bewertungen'],['abwesend','Urlaub und Krank'],['grund','Urlaub und Krank: Grund'],['kontakt','Kontaktdaten und Notizen']]],
 ['zeigen','Wer soll wo angezeigt werden?',[['termine','Termine zu- und absagen'],['aufstellung','Aufstellung'],['zstat','Statistiken']]],
-['aendern','Wer darf was ändern?',[['kader','Kader'],['bewertung','Bewertungen'],['spiele','Spiele, Aufstellung, Tabelle'],['training','Training'],['kasse','Teamkasse'],['vorbereitung','Vorbereitung und Flyer']]]];
+['aendern','Wer darf was ändern?',[['kader','Kader'],['bewertung','Bewertungen'],['spiele','Spiele, Aufstellung, Tabelle'],['training','Training'],['kasse','Teamkasse'],['vorbereitung','Vorbereitung und Flyer'],['news','News schreiben']]]];
 let RD=null,RN=null,rl=0;
 const rLaden=async()=>{const n=++rl;let x;try{const [m,r,v]=await Promise.all([SGC.api('mitglieder?select=id,name,kontakt,rolle,gesperrt,rollen,pid&order=name'),SGC.api('rollen?select=*&order=pos,name'),SGC.api('vormerkung?select=*&order=name')]);x={m,r,v}}catch{x={leer:1}}if(n!==rl)return;RD=x;if(route==='rollen'){if($('#dlg').open)stale=true;else render()}};
 const rRuf=(f,o,t)=>SGC.api('rpc/'+f,o).then(()=>toast(t),()=>toast('Das hat nicht geklappt. Bitte noch einmal versuchen.')).then(rLaden);

@@ -15,7 +15,7 @@ V.design=()=>head('Design')+`<p class="mut" style="margin:-8px 0 18px">Tippe auf
 /* Mannschaftsfoto, nur für Angemeldete */
 const fotoCard=()=>{const f=S.settings.foto,up=t=>`<label class="btn up fotoup">${t}<input type="file" id="tfoto" accept="image/*"></label>`;if(!f?.bild)return ro?'':`<section class="card foto0"><h2>Mannschaftsfoto</h2><p class="mut">Hier erscheint euer Foto. Sehen können es nur angemeldete Mitglieder.</p>${up('Foto auswählen')}</section>`;
   return `<figure class="foto"><img src="${SGC.bild(f.bild)}" alt="Mannschaftsfoto ${h(cfg().team)}">${ro?'':`<figcaption>${up('Foto ändern')}${b('delfoto','Entfernen','t')}</figcaption>`}</figure>`};
-V.start=()=>warteCard()+prepWin()+startView()+dabeiCard()+fotoCard();
+V.start=()=>warteCard()+newsCard()+prepWin()+startView()+dabeiCard()+fotoCard();
 const startView=()=>{const c=cfg(),pl=squad(),ms=all('matches').sort(byDate),nx=ms.find(m=>!done(m)&&m.date>=today()),ls=ms.filter(done).at(-1),me=c.team||'Meine Mannschaft';
   if(!c.team&&!pl.length&&!ms.length)return `<section class="hero">${SC[look]}<div class="in" style="justify-content:center;gap:20px"><h1 style="font-size:clamp(34px,6vw,56px)">Willkommen, Trainer</h1><p>Trag zuerst deine Mannschaft ein. Danach Spieler, Gegner und Spiele.</p><div class="foot" style="justify-content:center">${b('sheet','Mannschaft anlegen','p','data-n="settings"')}</div></div></section>${steps()}`;
   const hm=nx||ls,ho=hm?.ha!=='A',L=hm?[me,teamName(hm)]:[me,''];if(!ho)L.reverse();

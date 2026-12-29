@@ -3,7 +3,7 @@ let eigen=false;try{eigen=!!localStorage.getItem('eigen')}catch{}
 let route='',stale=false,dl=null;
 const go=r=>{if(location.hash==='#'+r)render();else location.hash=r};
 /* Was jemand sehen darf, filtert schon die Datenbank. Hier verschwinden nur Knöpfe, für die das Recht fehlt. */
-const FREI=['go','ui','month','copyfly','copyxi','look','zoom','zin','close','backup','konto','fdel','st','copyoffen','kfweg','zus','copynews'];
+const FREI=['go','ui','month','copyfly','copyxi','look','zoom','zin','close','backup','konto','fdel','st','copyoffen','kfweg','zus','copynews','wja'];
 const WOZU={news:'news',flyer:'prep',plan:'prep',prep:'prep',upimg:'prep',delimg:'prep',player:'players',bulk:'players',teams:'teams',team:'teams',match:'matches',result:'matches',league:'league',app:'matches',pick:'matches',bench:'matches',off:'matches',takexi:'matches',train:'trainings',trainbulk:'trainings',att:'trainings',allA:'trainings',week:'weeks',cash:'cash',paid:'cash',bpaid:'cash',beitrag:'cash',fines:'cash',kinst:'cash',stand:'cash',khinweis:'cash',spitz:'cash',rate:'ratings'};
 function nurLesen(w){if(!ro)return;w.querySelectorAll('#imp').forEach(e=>e.closest('label').remove());if(!darf('matches'))w.querySelectorAll('select[data-c=form],select[data-c=cap]').forEach(e=>e.disabled=true);
   w.querySelectorAll('[data-a]').forEach(e=>{const a=e.dataset.a,n=a==='sheet'?e.dataset.n:a;if(FREI.includes(a)||['day','bzahl','katalog','kfilter'].includes(n)||WOZU[n]&&darf(WOZU[n]))return;if(e.classList.contains('btn')){e.remove();return}e.removeAttribute('data-a');e.classList.remove('hov');e.classList.add('fest');e.tabIndex=-1});
@@ -31,7 +31,7 @@ async function addPics(files){
   toast(n>1?`${n} Bilder sind hochgeladen`:'Plan ist hochgeladen')}
 async function setFoto(f){toast('Foto wird hochgeladen …');let q;try{q=await shrink(f,1800)}catch{toast('Dieses Bild kann ich nicht lesen. Nimm bitte JPG oder PNG.');return}
   try{const alt=S.settings.foto?.bild,u=await as.upload(q);if(put('settings','foto',{bild:u.id})){toast('Foto ist drin');if(alt)as.delete(alt).catch(()=>{})}}catch{toast('Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen.')}}
-const A={...RA,copynews:d=>newsKopieren(d.i),nfotoweg:()=>{const f=S.settings.trainerfoto;if(f&&put('settings','trainerfoto',null)){toast('Foto entfernt');if(f.bild)as.delete(f.bild).catch(()=>{})}},
+const A={...RA,wja:()=>{wOk=true;try{localStorage.setItem('fde-ok','1')}catch{}render()},copynews:d=>newsKopieren(d.i),nfotoweg:()=>{const f=S.settings.trainerfoto;if(f&&put('settings','trainerfoto',null)){toast('Foto entfernt');if(f.bild)as.delete(f.bild).catch(()=>{})}},
 delfoto:()=>{const o=S.settings.foto;let back=false;if(put('settings','foto',null)){toast('Foto entfernt',()=>{back=true;put('settings','foto',o)});setTimeout(()=>{if(!back)as.delete(o.bild).catch(()=>{})},9000)}},
 zoom:d=>{const x=S.prep.main?.imgs?.[d.i];if(!x)return;cur={n:'zoom',a:{},s:{}};const g=$('#dlg');g.classList.add('zoom');g.innerHTML=`<button class="btn p zx" data-a="close">Schließen</button><div class="zs"><img src="${SGC.bild(x.id)}" alt="${h(x.t||'Vorbereitungsplan')}, groß" data-a="zin"></div>`;if(!g.open)g.showModal()},
 zin:()=>$('.zs').classList.toggle('in'),

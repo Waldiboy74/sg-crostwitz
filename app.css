@@ -129,3 +129,4 @@ dialog.zoom[id]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;bord
 /* News */
 .nw{margin-bottom:16px;display:grid;gap:10px}.nw h2{margin:0;overflow-wrap:anywhere}.nw .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.nw .tx a{color:var(--acc)}.nw.pin{outline:2px solid var(--acc)}.nw .foot{justify-content:flex-start}
 .nk{display:flex;align-items:center;gap:14px}.nf{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;border:2px solid var(--acc);background:var(--card2)}
+.wf{width:100%;border:0;display:block;border-radius:10px;background:#fff}ol.sl{margin:0;padding-left:22px;display:grid;gap:8px}ol.sl a{color:var(--acc)}

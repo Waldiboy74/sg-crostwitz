@@ -128,3 +128,4 @@ dialog.zoom[id]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;bord
 .card.neu{outline:2px solid var(--acc);margin-bottom:16px;display:grid;gap:12px}.zi{display:flex;align-items:center;gap:12px;padding-bottom:14px}.zi .g{flex:1}input[type=color]{padding:4px!important}
 /* News */
 .nw{margin-bottom:16px;display:grid;gap:10px}.nw h2{margin:0;overflow-wrap:anywhere}.nw .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.nw .tx a{color:var(--acc)}.nw.pin{outline:2px solid var(--acc)}.nw .foot{justify-content:flex-start}
+.nk{display:flex;align-items:center;gap:14px}.nf{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;border:2px solid var(--acc);background:var(--card2)}

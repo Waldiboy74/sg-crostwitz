@@ -31,7 +31,7 @@ async function addPics(files){
   toast(n>1?`${n} Bilder sind hochgeladen`:'Plan ist hochgeladen')}
 async function setFoto(f){toast('Foto wird hochgeladen …');let q;try{q=await shrink(f,1800)}catch{toast('Dieses Bild kann ich nicht lesen. Nimm bitte JPG oder PNG.');return}
   try{const alt=S.settings.foto?.bild,u=await as.upload(q);if(put('settings','foto',{bild:u.id})){toast('Foto ist drin');if(alt)as.delete(alt).catch(()=>{})}}catch{toast('Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen.')}}
-const A={...RA,copynews:d=>newsKopieren(d.i),
+const A={...RA,copynews:d=>newsKopieren(d.i),nfotoweg:()=>{const f=S.settings.trainerfoto;if(f&&put('settings','trainerfoto',null)){toast('Foto entfernt');if(f.bild)as.delete(f.bild).catch(()=>{})}},
 delfoto:()=>{const o=S.settings.foto;let back=false;if(put('settings','foto',null)){toast('Foto entfernt',()=>{back=true;put('settings','foto',o)});setTimeout(()=>{if(!back)as.delete(o.bild).catch(()=>{})},9000)}},
 zoom:d=>{const x=S.prep.main?.imgs?.[d.i];if(!x)return;cur={n:'zoom',a:{},s:{}};const g=$('#dlg');g.classList.add('zoom');g.innerHTML=`<button class="btn p zx" data-a="close">Schließen</button><div class="zs"><img src="${SGC.bild(x.id)}" alt="${h(x.t||'Vorbereitungsplan')}, groß" data-a="zin"></div>`;if(!g.open)g.showModal()},
 zin:()=>$('.zs').classList.toggle('in'),

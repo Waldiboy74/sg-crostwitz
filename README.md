@@ -1,3 +1,3 @@
-# SG Crostwitz: Spielerseite
+# SG Crostwitz
 
-Nur Anmeldung und Darstellung. Termine und Mitglieder liegen geschützt in der Datenbank, nicht in diesem Repo.
+Die Seite ist umgezogen: https://sg-crostwitz.github.io/

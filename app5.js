@@ -2,9 +2,9 @@
 let eigen=false;try{eigen=!!localStorage.getItem('eigen')}catch{}
 let route='',stale=false,dl=null;
 const go=r=>{if(location.hash==='#'+r)render();else location.hash=r};
-/* Alle sehen alles. Knöpfe zum Ändern gibt es nur mit dem passenden Recht. */
-const FREI=['go','ui','month','copyfly','copyxi','look','zoom','zin','close','backup','konto','fdel','st','copyoffen','kfweg'];
-const WOZU={flyer:'prep',plan:'prep',prep:'prep',upimg:'prep',delimg:'prep',player:'players',bulk:'players',teams:'teams',team:'teams',match:'matches',result:'matches',league:'league',app:'matches',pick:'matches',bench:'matches',avail:'matches',off:'matches',takexi:'matches',train:'trainings',trainbulk:'trainings',att:'trainings',allA:'trainings',week:'weeks',cash:'cash',paid:'cash',bpaid:'cash',beitrag:'cash',fines:'cash',kinst:'cash',stand:'cash',khinweis:'cash',spitz:'cash',rate:'ratings'};
+/* Was jemand sehen darf, filtert schon die Datenbank. Hier verschwinden nur Knöpfe, für die das Recht fehlt. */
+const FREI=['go','ui','month','copyfly','copyxi','look','zoom','zin','close','backup','konto','fdel','st','copyoffen','kfweg','zus'];
+const WOZU={flyer:'prep',plan:'prep',prep:'prep',upimg:'prep',delimg:'prep',player:'players',bulk:'players',teams:'teams',team:'teams',match:'matches',result:'matches',league:'league',app:'matches',pick:'matches',bench:'matches',off:'matches',takexi:'matches',train:'trainings',trainbulk:'trainings',att:'trainings',allA:'trainings',week:'weeks',cash:'cash',paid:'cash',bpaid:'cash',beitrag:'cash',fines:'cash',kinst:'cash',stand:'cash',khinweis:'cash',spitz:'cash',rate:'ratings'};
 function nurLesen(w){if(!ro)return;w.querySelectorAll('#imp').forEach(e=>e.closest('label').remove());if(!darf('matches'))w.querySelectorAll('select[data-c=form],select[data-c=cap]').forEach(e=>e.disabled=true);
   w.querySelectorAll('[data-a]').forEach(e=>{const a=e.dataset.a,n=a==='sheet'?e.dataset.n:a;if(FREI.includes(a)||['day','bzahl','katalog','kfilter'].includes(n)||WOZU[n]&&darf(WOZU[n]))return;if(e.classList.contains('btn')){e.remove();return}e.removeAttribute('data-a');e.classList.remove('hov');e.classList.add('fest');e.tabIndex=-1});
   w.querySelectorAll('.foot,.head>div').forEach(e=>{if(!e.textContent.trim())e.remove()})}
@@ -12,7 +12,7 @@ function render(){if(!ready)return;const r=(location.hash.slice(1)||'start'),i=r
   stale=false;const key=ac&&m.contains(ac)&&ac.dataset?JSON.stringify(ac.dataset):'';if(route!==r){route=r;scrollTo(0,0)}
   const seg=[...m.querySelectorAll('.seg')].map(x=>x.scrollLeft);let out;try{out=V[k](id)}catch(e){console.error(e);out=empty('Hier ist etwas schiefgelaufen','Deine Daten sind gespeichert. Wechsle den Bereich oder öffne die App neu.')}m.innerHTML=out;nurLesen(m);
   m.querySelectorAll('.seg').forEach((x,i)=>x.scrollLeft=seg[i]||0);if(key){for(const e of m.querySelectorAll('button,select'))if(JSON.stringify(e.dataset)===key){e.focus({preventScroll:true});break}}
-  const par={spiel:'spiele',spieler:'kader',einheit:'training',gegner:'tabelle'}[k]||k;$('#nav').innerHTML=NAV.map(([a,l,x])=>`<a href="#${a}" class="${x?'x':''}" ${a===par?'aria-current="page"':''}>${ic(a)}${l}</a>`).join('')+`<a href="#mehr" class="more" ${['mehr','tabelle','gegner','kalender','kasse','design','vorbereitung','einstellungen'].includes(k)?'aria-current="page"':''}>${ic('mehr')}Mehr</a>`;
+  const par={spiel:'spiele',spieler:'kader',einheit:'training',gegner:'tabelle'}[k]||k;$('#nav').innerHTML=NAV.filter(n=>n[0]!=='rollen'||!ro).map(([a,l,x])=>`<a href="#${a}" class="${x?'x':''}" ${a===par?'aria-current="page"':''}>${ic(a)}${l}</a>`).join('')+`<a href="#mehr" class="more" ${['mehr','tabelle','gegner','kalender','kasse','design','vorbereitung','einstellungen'].includes(k)?'aria-current="page"':''}>${ic('mehr')}Mehr</a>`;
   $('#club').textContent=cfg().team||'Trainer-App';const ba=$('#bar');ba.hidden=!note;ba.innerHTML=`<span>${h(note)}</span>`}
 addEventListener('hashchange',()=>{if($('#dlg').open)close();render()});
 /* ---------- Aktionen ---------- */
@@ -31,7 +31,7 @@ async function addPics(files){
   toast(n>1?`${n} Bilder sind hochgeladen`:'Plan ist hochgeladen')}
 async function setFoto(f){toast('Foto wird hochgeladen …');let q;try{q=await shrink(f,1800)}catch{toast('Dieses Bild kann ich nicht lesen. Nimm bitte JPG oder PNG.');return}
   try{const alt=S.settings.foto?.bild,u=await as.upload(q);if(put('settings','foto',{bild:u.id})){toast('Foto ist drin');if(alt)as.delete(alt).catch(()=>{})}}catch{toast('Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen.')}}
-const A={
+const A={...RA,
 delfoto:()=>{const o=S.settings.foto;let back=false;if(put('settings','foto',null)){toast('Foto entfernt',()=>{back=true;put('settings','foto',o)});setTimeout(()=>{if(!back)as.delete(o.bild).catch(()=>{})},9000)}},
 zoom:d=>{const x=S.prep.main?.imgs?.[d.i];if(!x)return;cur={n:'zoom',a:{},s:{}};const g=$('#dlg');g.classList.add('zoom');g.innerHTML=`<button class="btn p zx" data-a="close">Schließen</button><div class="zs"><img src="${SGC.bild(x.id)}" alt="${h(x.t||'Vorbereitungsplan')}, groß" data-a="zin"></div>`;if(!g.open)g.showModal()},
 zin:()=>$('.zs').classList.toggle('in'),
@@ -40,9 +40,8 @@ delimg:d=>{const im=S.prep.main.imgs,x=im[d.i];let back=false;if(savePrep({imgs:
 look:d=>{setLook(d.v);if(ro){eigen=true;try{localStorage.setItem('eigen','1')}catch{}}const o={d:d.v,id:'look'};S.settings.look=o;if(!ro&&db&&ready){lookBusy=true;chain=chain.then(()=>db.doc('settings/look').set({d:look,id:'look'})).catch(()=>toast('Das Design gilt nur auf diesem Gerät, es konnte nicht gespeichert werden.')).then(()=>lookBusy=false);if(S.prep.main)savePrep({})}render()},
 go:d=>{if(d.t)ui.mt=d.t;else if(d.v.startsWith('spiel-'))ui.mt=done(S.matches[d.v.slice(6)]||{})?'stat':'info';if($('#dlg').open)close();go(d.v)},ui:d=>{ui[d.k]=d.v;render()},sheet:d=>sheet(d.n,{i:d.i,p:d.p,s:d.s,k:d.k,d:d.d}),close,
 fdel:()=>{const s=cur.s;close();s.d()},st:d=>{const e=document.getElementById(d.f);e.value=Math.max(0,(num(e.value)||0)+ +d.v*(cur.n==='app'&&d.f==='f2'?5:1));e.dispatchEvent(new Event('input',{bubbles:true}))},
-avail:d=>{const m=S.matches[d.m],o={...m.avail};o[d.p]===d.v?delete o[d.p]:o[d.p]=d.v;put('matches',d.m,{...m,avail:o})},
 att:d=>{const t=S.trainings[d.t],o={...t.att};o[d.p]===d.v?delete o[d.p]:o[d.p]=d.v;put('trainings',d.t,{...t,att:o})},
-allA:d=>{const t=S.trainings[d.t],o={...t.att};squad().forEach(p=>{if(!o[p.id])o[p.id]=['Verletzt','Krank'].includes(p.status)?'V':'A'});if(put('trainings',d.t,{...t,att:o}))toast('Alle offenen auf „da“ gesetzt, Verletzte auf V',()=>put('trainings',d.t,t))},
+allA:d=>{const t=S.trainings[d.t],o={...t.att};squad().forEach(p=>{if(!o[p.id])o[p.id]=['Verletzt','Krank'].includes(p.status)?'V':zw(d.t)[p.id]==='N'?'E':'A'});if(put('trainings',d.t,{...t,att:o}))toast('Alle offenen auf „da“ gesetzt, Absagen auf E, Verletzte auf V',()=>put('trainings',d.t,t))},
 pick:d=>{const {i,s}=cur.a,m=S.matches[i],xi={...m.xi},old=xi[s];for(const k in xi)if(d.p&&xi[k]===d.p){if(old&&k!==s)xi[k]=old;else delete xi[k]}if(d.p)xi[s]=d.p;else delete xi[s];close();put('matches',i,{...m,xi,bench:(m.bench||[]).filter(x=>x!==d.p)})},
 off:d=>{const m=S.matches[d.m];if(put('matches',d.m,{...m,flag:'aus',orig:m.orig||m.date,date:'',time:''}))toast('Als ausgefallen markiert',()=>put('matches',d.m,m))},
 bench:d=>{const m=S.matches[d.m];put('matches',d.m,{...m,bench:(m.bench||[]).filter(x=>x!==d.p)})},
@@ -62,7 +61,7 @@ document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;if(c
   if(t.id==='imp'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.app!=='trainer')throw 0;let n=0;for(const c of COLS)for(const [i,o] of Object.entries(j.data[c]||{}))if(/^[\w-]+$/.test(i)&&o&&typeof o==='object'&&put(c,i,o))n++;toast(`${n} Einträge eingelesen`)}catch{toast('Das ist keine Sicherung aus dieser App.')}t.value=''}});
 /* ---------- Start ---------- */
 (async()=>{const slow=setTimeout(()=>{if(!ready)$('#load').textContent='Das Laden dauert länger als sonst. Bitte Internetverbindung prüfen, die App versucht es weiter.'},10000);
-  const z=await SGC.start();ro=!z.trainer;rechte=z.rechte;ichName=z.name;db=z.db;as=z.as;dl=z.dl;if(ro)document.documentElement.classList.add('ro');
+  const z=await SGC.start();ro=!z.trainer;ichName=z.name;SGC.recht(rechteNeu);db=z.db;as=z.as;dl=z.dl;if(ro)document.documentElement.classList.add('ro');
   const got=new Set;const fin=()=>{if(got.size===COLS.length&&!ready){clearTimeout(slow);ready=true;render()}};
   for(const c of COLS)db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]={...d.data(),id:d.id});for(const p in pend){const [pc,pi]=p.split('/');if(pc===c){if(pend[p].o)o[pi]=pend[p].o;else delete o[pi]}}
     if(c==='settings'&&!lookBusy&&!(ro&&eigen)&&o.look?.d&&o.look.d!==look)setLook(o.look.d);
